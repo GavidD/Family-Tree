@@ -1,9 +1,11 @@
-// The whole-tree drawing: columns run from the oldest generation to David.
+// The whole-tree drawing. Wide screens: David at the bottom, ancestors growing upward (js/treeup.js).
+// Phones: columns from the oldest generation on the left to David on the right.
 let zoom=1,pos={},hot=null,moved=false;const openF=new Set(),openD=new Set(),bx=$('box');
 const W=212,GX=52,PX=24;
 function plan(){const G={},up=(f,g)=>{if(!F[f]||G[f]!=null)return;G[f]=g;const a=i=>{if(i!=null&&P[i].pf)up(P[i].pf,g+1)};a(F[f].h);DIR.push(f);a(F[f].w)};
  up(ME_FAM,1);LAST=Math.max(...Object.values(G));DIR.forEach(f=>COL[f]=LAST-G[f])}
 function draw(){
+ if(isUp())return drawUp();
  let y=46;const nodes=[],edges=[];pos={};
  const add=(ps,col,d)=>{const h=ps.reduce((a,p)=>a+(life(p)?37:22),0)+9,n={ps,col,d,x:PX+col*(W+GX),y,h};nodes.push(n);ps.forEach(p=>{if(!pos[p.id])pos[p.id]=n});return n};
  const sub=(p,col)=>{const sp=spouses(p).map(s=>s.o).filter(Boolean),n=add([p,...sp],col,false),k=kids(p);n.p=p;n.k=k.length;n.op=openF.has(p.id);
@@ -25,15 +27,19 @@ function draw(){
   if(n.k)s+=`<g class="tg" data-t="${n.p.id}" tabindex="0" role="button" aria-label="${n.op?'Close':'Open'} ${n.k} children of ${E(n.p.n)}"><circle cx="${n.x+W}" cy="${n.y+18}" r="22" style="fill:transparent"/><circle cx="${n.x+W}" cy="${n.y+18}" r="13"/><text x="${n.x+W}" y="${n.y+23}" text-anchor="middle">${n.op?'−':n.k}</text></g>`}
  for(const n of nodes)if(n.sk)s+=`<g class="tg" data-d="${n.f}" tabindex="0" role="button" aria-label="${n.sop?'Hide':'Show'} ${n.sk} other children"><circle cx="${n.x+W-16}" cy="${n.y+n.h}" r="20" style="fill:transparent"/><circle cx="${n.x+W-16}" cy="${n.y+n.h}" r="12"/><text x="${n.x+W-16}" y="${n.y+n.h+5}" text-anchor="middle">${n.sop?'−':n.sk}</text></g>`;
  const v=$('svg');v.setAttribute('viewBox',`0 0 ${w} ${h}`);v.setAttribute('width',w*zoom);v.setAttribute('height',h*zoom);v.innerHTML=s}
-const go=(id,smooth)=>{const n=pos[id],b=$('box');if(!n)return;b.scrollTo({left:id===ME?(n.x+W+24)*zoom-b.clientWidth:(n.x+W/2)*zoom-b.clientWidth/2,top:(n.y+n.h/2)*zoom-b.clientHeight/2,behavior:smooth?'smooth':'auto'})};
+const go=(id,smooth)=>{const n=pos[id],b=$('box');if(!n)return;if(isUp()){b.scrollTo({left:(n.x+W/2)*zoom-b.clientWidth/2,top:id===ME?1e6:(n.y+n.h/2)*zoom-b.clientHeight/2,behavior:smooth?'smooth':'auto'});return}b.scrollTo({left:id===ME?(n.x+W+24)*zoom-b.clientWidth:(n.x+W/2)*zoom-b.clientWidth/2,top:(n.y+n.h/2)*zoom-b.clientHeight/2,behavior:smooth?'smooth':'auto'})};
 const setZ=z=>{const b=$('box'),cx=(b.scrollLeft+b.clientWidth/2)/zoom,cy=(b.scrollTop+b.clientHeight/2)/zoom;zoom=Math.min(2,Math.max(.2,z));const v=$('svg'),a=v.getAttribute('viewBox').split(' ');v.setAttribute('width',a[2]*zoom);v.setAttribute('height',a[3]*zoom);b.scrollLeft=cx*zoom-b.clientWidth/2;b.scrollTop=cy*zoom-b.clientHeight/2};
 // who has to be open for this person to be visible in the drawing
 function path(p){const a=[];let c=p;for(let i=0;i<14;i++){if(c.g==='spouse'||c.g==='inlaw'){const o=spouses(c).map(s=>s.o).find(o=>o&&(o.g==='blood'||o.g==='direct'));if(!o)return null;c=o;if(c.g==='direct')return a}
   if(c.g==='direct')return a;const u=par(c).find(x=>x.g==='blood'||x.g==='direct');if(!u)return null;if(u.g==='direct'){a.fam=c.pf;return a}a.push(u.id);c=u}return null}
-function show(id){const p=P[id],a=path(p);if(!a)return false;a.forEach(i=>openF.add(i));if(a.fam){const d=DIR.find(f=>f===a.fam||F[f].h===F[a.fam].h&&F[f].h!=null||F[f].w===F[a.fam].w&&F[f].w!=null);if(d)openD.add(d)}hot=id;if(zoom<.6)zoom=.85;draw();go(id);return true}
-function togD(f){openD.has(f)?openD.delete(f):openD.add(f);const i=F[f].h??F[f].w,y=pos[i].y;draw();$('box').scrollTop+=(pos[i].y-y)*zoom}
-function tog(i){openF.has(i)?openF.delete(i):openF.add(i);const n=pos[i],y=n.y;draw();$('box').scrollTop+=(pos[i].y-y)*zoom}
-bx.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.p,.tg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dataset.d?togD(g.dataset.d):g.dataset.t?tog(+g.dataset.t):(location.hash='#/person/'+g.dataset.p)}});
+function show(id){const p=P[id],a=path(p);if(!a)return false;a.forEach(i=>openF.add(i));if(a.fam){const d=DIR.find(f=>f===a.fam||F[f].h===F[a.fam].h&&F[f].h!=null||F[f].w===F[a.fam].w&&F[f].w!=null);if(d)openD.add(d)}openLine(p);hot=id;if(zoom<.6)zoom=.85;draw();go(id);return true}
+// redraw without the thing you tapped jumping away
+function keep(id,change){const a=pos[id],x=a.x,y=a.y;change();draw();const b=pos[id];if(b){bx.scrollLeft+=(b.x-x)*zoom;bx.scrollTop+=(b.y-y)*zoom}}
+const flip=(set,k)=>set.has(k)?set.delete(k):set.add(k);
+function togD(f){keep(F[f].h??F[f].w,()=>flip(openD,f))}
+function togU(f){keep(F[f].h??F[f].w,()=>flip(openU,f))}
+function tog(i){keep(i,()=>flip(openF,i))}
+bx.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.p,.tg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dataset.u?togU(g.dataset.u):g.dataset.d?togD(g.dataset.d):g.dataset.t?tog(+g.dataset.t):(location.hash='#/person/'+g.dataset.p)}});
 let st=null,pin=null;
 bx.addEventListener('pointerdown',e=>{moved=false;if(e.pointerType==='mouse'&&e.button===0)st=[e.clientX,e.clientY,bx.scrollLeft,bx.scrollTop]});
 addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st[0],dy=e.clientY-st[1];if(Math.abs(dx)+Math.abs(dy)>5){moved=true;bx.classList.add('drag')}bx.scrollLeft=st[2]-dx;bx.scrollTop=st[3]-dy});
