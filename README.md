@@ -16,7 +16,7 @@ then open http://localhost:8000.
 | `data/families.json` | Couples and their children, by person id |
 | `data/places.json` | Place names with latitude, longitude and how exact they are (0 exact, 1 approximate, 2 region only) |
 | `data/map.json` | Coastlines, rivers and borders from Natural Earth (public domain) |
-| `js/app.js` | Pages, search, fan chart. `js/tree.js` (phones) and `js/treeup.js` (wide screens) draw the big tree, `js/map.js` the map |
+| `js/app.js` | Pages, search, fan chart. `js/treeup.js` draws the big tree and `js/tree.js` handles moving around it, `js/map.js` the map |
 | `css/site.css` | All styling |
 
 ## Living people
