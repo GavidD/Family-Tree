@@ -21,6 +21,6 @@ then open http://localhost:8000.
 
 ## Living people
 
-This repository is public. Nobody who may be living is named. Before adding anyone born in 1916 or later, check that a death is recorded.
+This repository is public. Living people and recent deaths appear only as "Private relative". Before adding anyone born in 1916 or later, check that a death is recorded.
 
 Fonts: Vollkorn and Atkinson Hyperlegible, licences in `fonts/`.

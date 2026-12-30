@@ -13,7 +13,7 @@ const title=o=>{const q=o.pls.map(p=>PL[p]);if(q.length>1&&q.some(z=>km(z,q[0])>
 const km=(a,b)=>{const r=Math.PI/180,h=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 function trail(p){if(p.tr)return p.tr;const e=[],ad=(t,pl,x,c)=>{if(t&&PL[pl])e.push({t,pl,x,c,p:p.id})};
  ad(yf(p.b),p.bp,'Born');
- p.f.forEach(i=>{const f=F[i];if(!f)return;const o=P[f.h===p.id?f.w:f.h];ad(yf(f.m),f.mp,'Married'+(o&&!o.n.startsWith('Living')?' '+o.n:''));f.c.forEach(c=>{const k=P[c];if(!k.n.startsWith('Living'))ad(yf(k.b),k.bp,'Child born: '+k.n,c)})});
+ p.f.forEach(i=>{const f=F[i];if(!f)return;const o=P[f.h===p.id?f.w:f.h];ad(yf(f.m),f.mp,'Married'+(o&&!o.n.startsWith('Private')?' '+o.n:''));f.c.forEach(c=>{const k=P[c];if(!k.n.startsWith('Private'))ad(yf(k.b),k.bp,'Child born: '+k.n,c)})});
  const mv=String(p.note||'').match(/(?:[Cc]ame|[Ee]migrated)[^.]*?(?:South Russia|Prussia|Neuendorf)[^.]*? in (1[78]\d\d)/);if(mv)ad(+mv[1]+.5,'South Russia','Moved from Prussia to South Russia');
  (EXTRA[p.n]||EXTRA[p.n+'|'+yr(p.b)]||[]).forEach(([t,pl,x])=>ad(t,pl,x));
  e.sort((a,b)=>a.t-b.t);ad(yf(p.d),p.dp,'Died');
@@ -69,7 +69,7 @@ function moveTo(x,y,k,slow){cancelAnimationFrame(fly);k=lim(k);if(calm.matches||
  const a={...MV},w=$('map').clientWidth,d=Math.hypot(x-a.x,y-a.y),k0=Math.min(a.k,k,d>0?w*.7/d:1e9),dip=k0<Math.min(a.k,k)*.8,t0=performance.now(),T=dip?1300:700;
  const f=n=>{const t=Math.min(1,(n-t0)/T),e=t<.5?2*t*t:1-(2-2*t)**2/2,l=(p,q)=>Math.exp(Math.log(p)+(Math.log(q)-Math.log(p))*e);let z=l(a.k,k);if(dip)z*=Math.exp(Math.log(k0/Math.sqrt(a.k*k))*Math.sin(Math.PI*e));MV.k=lim(z);const s=dip?Math.min(1,Math.max(0,(e-.2)/.6)):e;MV.x=a.x+(x-a.x)*s;MV.y=a.y+(y-a.y)*s;paint();if(t<1)fly=requestAnimationFrame(f)};fly=requestAnimationFrame(f)}
 function fit(pts,slow,mx=6e4){if(!pts.length)return;const q=pts.map(p=>merc(p[0],p[1])),X=q.map(p=>p[0]),Y=q.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),w=$('map').clientWidth,h=$('map').clientHeight;moveTo((x0+x1)/2,(y0+y1)/2,Math.min(mx,(w-90)/Math.max(x1-x0,1e-7),(h-90)/Math.max(y1-y0,1e-7)),slow)}
-const pool=()=>{const g=$('m-who').value;return P.filter(p=>!p.n.startsWith('Living')&&(g==='all'||p.g==='direct'||g==='blood'&&p.g==='blood'))};
+const pool=()=>{const g=$('m-who').value;return P.filter(p=>!p.n.startsWith('Private')&&(g==='all'||p.g==='direct'||g==='blood'&&p.g==='blood'))};
 function year(Y){mY=Y;$('m-range').value=Y;$('m-yr').textContent=Y;const a=pool().filter(p=>alive(p,Y));lab=[];a.forEach(p=>{const s=at(p,Y);if(s)lab.push({p,pl:s.pl})});
  const w={direct:'direct ancestors',blood:'blood relatives',all:'people'}[$('m-who').value],un=a.length-lab.length;$('m-say').textContent=a.length?`${a.length} ${w} alive${un?`, ${un} with no place we can map`:''}. Tap a pin to see who.`:`No ${w} recorded this early.`;ask()}
 function halt(){clearInterval(mtimer);mtimer=null;$('m-play').textContent='Play'}
