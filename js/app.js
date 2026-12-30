@@ -1,17 +1,19 @@
 // Shared helpers and data. No build step: edit and refresh.
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),LONG='January February March April May June July August September October November December'.split(' ');
-const yr=s=>{const m=String(s||'').match(/1[5-9]\d\d|20\d\d/g);return m?+m[m.length-1]:null};
+const yr=s=>{const m=String(s||'').match(/1[2-9]\d\d|20\d\d/g);return m?+m[m.length-1]:null};
 const key=s=>{const m=String(s||'').match(/(?:(\d+) )?([A-Z][a-z]{2}) \d{4}/);return (yr(s)||0)*400+(m&&MON.includes(m[2])?MON.indexOf(m[2])*31+(+m[1]||0)+1:0)};
 const nice=s=>String(s||'').replace(/ABT/g,'about').replace(/BEF/g,'before').replace(/AFT/g,'after').replace(/\bUng\b/g,'about').replace(/\b([A-Z][a-z]{2})\b(?= \d{4})/g,m=>LONG[MON.indexOf(m)]||m);
 const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ö/g,'oe');
 const ME=2326,MOM=2325,DAD=2321,ME_FAM='M-5';
 let P=[],F={},EV=[],DIR=[],COL={},LAST=0,cur='home';
 const me=()=>ME,wil=()=>0;
-const life=p=>{const b=yr(p.b),d=yr(p.d);const a=/ABT/.test(p.b)?'about ':'';return b&&d?a+b+'–'+d:b?'born '+a+b:d?'died '+d:''};
+const life=p=>{const b=yr(p.b),d=yr(p.d),q=x=>/AFT/.test(x)?'after ':/BEF/.test(x)?'before ':/ABT/.test(x)?'about ':'',a=/ABT|BEF/.test(p.b)?q(p.b):'',e=q(p.d);return b&&d?(e==='after '?a+b+', alive '+d:a+b+'–'+(e?e:'')+d):b?'born '+a+b:d?(e==='after '?'alive '+d:'died '+e+d):''};
 const spouses=p=>p.f.map(f=>F[f]).filter(Boolean).map(f=>({f,o:P[f.h===p.id?f.w:f.h]}));
 const kids=p=>[...new Set(p.f.flatMap(f=>F[f]?F[f].c:[]))].map(i=>P[i]);
 const par=p=>p.pf&&F[p.pf]?[F[p.pf].h,F[p.pf].w].filter(v=>v!=null).map(i=>P[i]):[];
+// links marked probable rest on strong hints, not on a record that states them
+const weak=p=>!!(p&&p.pf&&F[p.pf]&&F[p.pf].lv==='probable');
 const isLiving=p=>p.n.startsWith('Living');
 
 // Which side of David's family someone is on: 'mom', 'dad' or '' (both, or neither)
@@ -49,14 +51,15 @@ function person(id){const p=P[id],v=$('v-person');if(!p||isLiving(p)&&p.g!=='dir
  let h=`<div class="wrap page pers ${side(p)}">`;
  h+=`<div class="ped">${hasG?`<div class="gen g4"><span class="glab">Grandparents</span>${G.map(x=>chip(x,'s')).join('')}</div>`:''}${fa||mo?`<div class="gen g2"><span class="glab">Parents</span>${chip(fa)}${chip(mo)}</div>`:''}</div>`;
  h+=`<article class="who"><h1>${E(p.n)}</h1>${rel(p)&&!p.n.startsWith(rel(p))?`<p class="rel">${E(rel(p))}${side(p)?`, on his ${side(p)==='mom'?'mother':'father'}’s side`:''}</p>`:''}${p.aka?`<p class="aka">Also written ${E(p.aka.join(', '))}</p>`:''}
-  <dl class="facts">${fact('Born',p.b,p.bp)}${spouses(p).map(({f,o})=>f.m||f.mp?fact('Married'+(o&&!isLiving(o)&&p.f.length>1?' '+E(o.n):''),f.m,f.mp):'').join('')}${fact('Died',p.d,p.dp)}</dl>
+  <dl class="facts">${fact('Born',p.b,p.bp)}${spouses(p).map(({f,o})=>f.m||f.mp?fact('Married'+(o&&!isLiving(o)&&p.f.length>1?' '+E(o.n):''),f.m,f.mp):'').join('')}${fact(/AFT/.test(p.d)?'Last seen alive':'Died',(p.d||'').replace('AFT ',''),p.dp)}</dl>
   ${id===IMG_SIG?`<figure><img src="img/claes-signature-1655.jpg" alt="Two handwritten signatures: claes thunis, and below it piere de la broy" width="1240" height="305"><figcaption>His signature, “claes thunis”, on a deed of 5 December 1655. Erfgoed Leiden en Omstreken, 0506, inv. 492.</figcaption></figure>`:''}
   ${p.note?`<p class="note">${E(p.note)}</p>`:''}
+  ${f&&f.lv&&(fa||mo)&&f.why?`<div class="proof"><h2>How we know ${p.s==='f'?'her':p.s==='m'?'his':'the'} parents</h2><p><b class="${f.lv}">${f.lv==='probable'?'Probable, not proven.':'Shown by records.'}</b> ${E(f.why)}</p></div>`:''}
   <p class="acts">${ch.length>1&&!isMe?`<a class="btn" href="#/map/${id}">Follow to David on the map</a>`:''}${path(p)?`<a class="btn" href="#/tree/${id}">See in the whole tree</a>`:''}</p></article>`;
  spouses(p).forEach(({f,o})=>{if(!o&&!f.c.length)return;const cs=f.c.map(i=>P[i]),nl=cs.filter(c=>isLiving(c)).length,sh=cs.filter(c=>!isLiving(c));h+=`<section class="fam">${o?`<h2>${p.s==='f'?'Husband':p.s==='m'?'Wife':'Married to'}</h2>${chip(o)}`:''}${f.note?`<p class="aka">${E(f.note)}</p>`:''}${sh.length||nl?`<h2>${sh.length+nl===1?'Child':(sh.length+nl)+' children'}</h2><div class="kids">${sh.map(c=>chip(c)).join('')}</div>${nl?`<p class="aka">${sh.length?'And '+nl+' more who':nl+' who'} may be living, so not named.</p>`:''}`:''}</section>`});
  if(p.os)h+=`<section class="fam"><h2>Also married</h2><p>${E(p.os.join(', '))}</p></section>`;
  const sib=f?f.c.filter(i=>i!==id).map(i=>P[i]).filter(x=>!isLiving(x)):[];if(sib.length)h+=`<section class="fam"><h2>${sib.length===1?'Brother or sister':sib.length+' brothers and sisters'}</h2><div class="kids">${sib.map(c=>chip(c,'s')).join('')}</div></section>`;
- if(ch.length>2)h+=`<section class="fam"><h2>${L.top?'How they are related to David':'The line down to David'}</h2>${L.top?`<p class="aka">Up to ${E(P[ch[L.top]].n)}, then down to David.</p>`:''}<ol class="line">${ch.map((i,n)=>`<li${n===L.top&&L.top?' class="top"':''}><a href="#/person/${i}">${E(P[i].n)}</a> <small>${E(life(P[i]))}</small></li>`).join('')}</ol></section>`;
+ if(ch.length>2)h+=`<section class="fam"><h2>${L.top?'How they are related to David':'The line down to David'}</h2>${(n=>n?`<p class="aka">${n===1?'One step':n+' steps'} in this line ${n===1?'is':'are'} probable rather than proven.</p>`:'')(ch.filter((i,n)=>n>(L.top||0)&&weak(P[i])).length)}${L.top?`<p class="aka">Up to ${E(P[ch[L.top]].n)}, then down to David.</p>`:''}<ol class="line">${ch.map((i,n)=>`<li${n===L.top&&L.top?' class="top"':''}><a href="#/person/${i}">${E(P[i].n)}</a> <small>${E(life(P[i]))}</small>${n>(L.top||0)&&weak(P[i])?' <small class="pb">probably their child</small>':''}</li>`).join('')}</ol></section>`;
  const fs=[...new Set([p.pf,...p.f].filter(x=>x&&F[x]))],ls=[...(p.url||[]),...fs.flatMap(x=>[x,...(F[x].also||[])]).map(src).filter(Boolean),...(p.x?[p.x]:[]),...fs.flatMap(x=>(F[x].src||[]).map(s=>(String(s).match(/https?:\/\/[^\s)]+/)||[])[0]).filter(Boolean))],ss=[...new Set(fs.flatMap(x=>F[x].src||[]))].filter(s=>!/^http/.test(s));
  if(ls.length||ss.length)h+=`<details class="fam"><summary>Where this comes from</summary><ul>${[...new Set(ls)].map(l=>`<li><a href="${E(l)}">${E(l.replace(/^https?:\/\/(www\.)?/,''))}</a></li>`).join('')}${ss.map(s=>`<li>${E(s)}</li>`).join('')}</ul></details>`;
  v.innerHTML=h+'</div>'}
@@ -76,8 +79,8 @@ function people(){const q=$('p-q').value.trim(),g=$('f-g').value,s=$('f-s').valu
 function events(){const g=$('e-g').value,t=$('e-t').value;let c='';
  const a=EV.filter(e=>(!t||e.t===t)&&(g==='a'||e.t==='s'||e.dir)&&(g!=='mom'&&g!=='dad'||e.t==='s'||side(P[e.ids[0]])===g));
  $('evs').innerHTML=a.map(e=>{const d=Math.floor(yr(e.d)/10)*10,h=d!==c?`<h2>${c=d}s</h2>`:'',i=e.ids&&e.ids[0],T=i!=null?'a':'div';return h+`<${T} class="ev ${e.t==='s'?'st':side(P[i])}"${i!=null?` href="#/person/${i}"`:''}><time>${E(nice(e.d))}</time><span>${E(e.x)}</span></${T}>`}).join('')}
-function lives(){const L=P.filter(p=>p.g==='direct'&&yr(p.b)).sort((a,b)=>yr(a.b)-yr(b.b)),a0=1600,a1=2020,pc=v=>(v-a0)/(a1-a0)*100;
- $('bars').innerHTML=`<div class="ax" aria-hidden="true">${[1600,1700,1800,1900,2000].map(v=>`<span style="left:${pc(v)}%">${v}</span>`).join('')}</div>`+L.map(p=>{const b=yr(p.b),d=yr(p.d);return`<a class="lf ${side(p)}${d?'':' u'}" href="#/person/${p.id}"><i style="left:${pc(b)}%;width:${pc(d||b+60)-pc(b)}%"></i><span style="${pc(b)>50?`right:${100-pc(b)}%`:`left:${pc(d||b+60)}%`}">${E(p.n)} <small>${E(life(p))}</small></span></a>`}).join('')}
+function lives(){const L=P.filter(p=>p.g==='direct'&&yr(p.b)).sort((a,b)=>yr(a.b)-yr(b.b)),a0=Math.floor(Math.min(...L.map(p=>yr(p.b)))/50)*50,a1=2020,pc=v=>(v-a0)/(a1-a0)*100;
+ $('bars').innerHTML=`<div class="ax" aria-hidden="true">${[1500,1600,1700,1800,1900,2000].filter(v=>v>=a0).map(v=>`<span style="left:${pc(v)}%">${v}</span>`).join('')}</div>`+L.map(p=>{const b=yr(p.b),d=yr(p.d);return`<a class="lf ${side(p)}${d?'':' u'}" href="#/person/${p.id}"><i style="left:${pc(b)}%;width:${pc(d||b+60)-pc(b)}%"></i><span style="${pc(b)>50?`right:${100-pc(b)}%`:`left:${pc(d||b+60)}%`}">${E(p.n)} <small>${E(life(p))}</small></span></a>`}).join('')}
 
 /* ---------- moving between pages ---------- */
 const VS=['home','person','tree','map','people','timeline','about'],TT={home:'',tree:'Whole tree',map:'Map',people:'People',timeline:'Timeline',about:'About the research'};
@@ -104,7 +107,8 @@ let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw&&cur==='home
 
 const STORY=[["1811","Napoleon’s government makes Frisians register surnames. Tjeerd Roels takes the name Westra"],["5 Dec 1655","Claes Vecht settles the estate of his late daughter Marija with her widower",2526],["31 Mar 1667","Claes Vecht keeps 70 silver ducatons for Antonis Teri, a relative who is going to war at sea",1728],["1895","Anna’s parents move to Gnadental",10],["1900","Anna’s father, Jacob J. Klassen, is chosen as a minister",10],["1914","Wilhelm is drafted into the medical corps and serves with the Red Cross until 1917",0],["23 Oct 1918","Fokje de Vries dies at 30, leaving young children. David’s grandmother is later named after her",1947],["1919","The Klassens flee bandits at night. Anna hides in a ditch; Abram and Maria run until morning",1],["1920","The harvest in Gnadental fails almost completely"],["29 Jan 1922","Wilhelm and Anna marry in secret so as not to endanger their travel plans",0],["3 Feb 1922","They leave for Moscow by train, then travel through Riga",0],["19 Apr 1922","They reach the Driedger family in Heubuden, near Danzig, after three weeks in quarantine",0],["3 Nov 1922","They leave the Driedgers for Antwerp and board the ship Minnedosa",0],["17 Nov 1922","They arrive in Ottawa and travel on to Winnipeg, Gretna and Blumenort",0],["Aug 1923","Anna’s family joins them in Blumenort. Her mother and brother Abram are held back in Germany",10],["1977","Anna writes down the family history, alone after Wilhelm’s death",1],["Sep 1987","Jan and Cornelia Vegt mark 50 years of marriage in Burnaby",1717],["May 1988","Ralph and Hilda Westra mark 50 years of marriage, also in Burnaby",1942]];
 
-Promise.all(['people','families'].map(u=>fetch('data/'+u+'.json').then(r=>{if(!r.ok)throw Error(u);return r.json()}))).then(([p,f])=>{P=p;f.forEach(x=>F[x.id]=x);sides();plan();
+const ready=new Promise(r=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',r):r());
+Promise.all(['people','families'].map(u=>fetch('data/'+u+'.json?v=202612300733').then(r=>{if(!r.ok)throw Error(u);return r.json()}))).then(x=>ready.then(()=>x)).then(([p,f])=>{P=p;f.forEach(x=>F[x.id]=x);sides();plan();
  P.forEach(p=>{const m=p.n.match(/born (\w+)/);p.sn=/unknown|needed|^David’s|^Living|^David$/.test(p.n)&&!/^Kasper/.test(p.n)?'':m?m[1]:/^Kasper/.test(p.n)?'Kasper':p.n.trim().split(' ').pop();
   const ms=p.f.map(x=>F[x]).filter(Boolean).map(x=>[x.m,x.mp].join(' ')).join(' ');p.z=fold([p.n,(p.aka||[]).join(' '),p.b,p.bp,p.d,p.dp,p.r,p.note,ms].join(' '));if(isLiving(p))return;
   const dir=p.g==='direct'&&p.id!==ME;if(yr(p.b))EV.push({t:'b',d:p.b,x:`${p.n} was born${p.bp?' in '+p.bp:''}`,ids:[p.id],dir});if(yr(p.d))EV.push({t:'d',d:p.d,x:`${p.n} died${p.dp?' in '+p.dp:''}`,ids:[p.id],dir})});

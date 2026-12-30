@@ -7,7 +7,7 @@ function resetUp(){openU.clear();openD.clear();openF.clear();DIR.forEach(f=>{if(
 const allOpen=()=>DIR.every(f=>openU.has(f));
 function allUp(){if(allOpen())resetUp();else DIR.forEach(f=>openU.add(f))}
 function treeText(){$('t-open').textContent=allOpen()?'Show fewer ancestors':'Show every ancestor';
- document.querySelector('.tools p').textContent=small()?'Tap a number above a couple to see their parents, or below for their other children.':'David is at the bottom. A number above a couple opens their ancestors; a number below opens their other children. Drag to move.'}
+ document.querySelector('.tools p').textContent=small()?'Tap a number above a couple to see their parents, or below for their other children. Dashed lines are probable, not proven.':'David is at the bottom. A number above a couple opens their ancestors; a number below opens their other children. Dashed lines are probable, not proven. Drag to move.'}
 // make sure the row someone sits in is on show
 function openLine(p){const o=p.g==='spouse'?spouses(p).map(s=>s.o).find(x=>x&&(x.g==='blood'||x.g==='direct')):p,L=o&&lineOf(o.id);if(!L||!L.ch)return;L.ch.slice(L.top||0).forEach(i=>{const f=famOf(i);if(f)openU.add(f)});if(L.top){const f=famOf(L.ch[L.top]);if(f)openD.add(f)}}
 // how many direct ancestors stand above a couple
@@ -48,7 +48,7 @@ function draw(){
  if(!openU.size)resetUp();pos={};const T=up(null,[P[ME]],0),rows=[...new Set(T.b.map(b=>b.row))].sort((a,b)=>b-a),x0=Math.min(...T.b.map(b=>b.x)),RY={};let y=42;
  for(const r of rows){RY[r]=y;y+=Math.max(...T.b.filter(b=>b.row===r).map(b=>b.h))+GAPY}
  T.b.forEach(b=>{b.x+=GUTTER()-x0;b.y=RY[b.row]});const w=Math.max(...T.b.map(b=>b.x+W))+(small()?16:PX),h=y-GAPY+26;upBox=[w,h];
- let s='';const line=e=>{const x1=e.a.x+W/2,y1=e.a.y+e.a.h,x2=e.b.x+W*(e.at||.5),y2=e.b.y,m=y2-(e.at?26:18);return`<path class="e${e.d?' d '+side(e.d):''}" d="M${x1} ${y1}V${m}H${x2}V${y2}"/>`};
+ let s='';const line=e=>{const x1=e.a.x+W/2,y1=e.a.y+e.a.h,x2=e.b.x+W*(e.at||.5),y2=e.b.y,m=y2-(e.at?26:18);return`<path class="e${e.d?' d '+side(e.d)+(weak(e.d)?' pb':''):''}" d="M${x1} ${y1}V${m}H${x2}V${y2}"/>`};
  s+=T.e.filter(e=>!e.d).map(line).join('')+T.e.filter(e=>e.d).map(line).join('');
  const dot=(cx,cy,attr,label,t)=>`<g class="tg" ${attr} tabindex="0" role="button" aria-label="${E(label)}"><circle cx="${cx}" cy="${cy}" r="${small()?28:20}" style="fill:transparent"/><circle cx="${cx}" cy="${cy}" r="${small()?16:13}"/><text x="${cx}" y="${cy+5}" text-anchor="middle">${t}</text></g>`;
  let tg='';

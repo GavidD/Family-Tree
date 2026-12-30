@@ -60,7 +60,7 @@ figure{margin:0}figcaption{color:var(--soft);font-size:15px;margin-top:6px}
 .who{border-left:6px solid var(--line);padding:4px 0 4px 26px;margin:14px 0 34px}.mom .who{border-color:var(--mom)}.dad .who{border-color:var(--dad)}
 .rel{font-size:20px;margin:8px 0 4px}.aka{color:var(--soft)}
 .facts{margin:18px 0}.facts div{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:16px;padding:5px 0}.facts dt{color:var(--soft);min-width:90px}.facts dd{margin:0}
-.note{max-width:66ch}.who figure{max-width:620px;margin:16px 0}
+.note{max-width:66ch}.proof{max-width:66ch;margin:18px 0 4px;padding:2px 0 2px 16px;border-left:3px solid var(--line)}.proof h2{font-size:19px;margin:0 0 4px}.proof p{margin:0}.line .pb{font-style:italic}.who figure{max-width:620px;margin:16px 0}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
 .fam{margin-bottom:34px}.fam h2{margin:0 0 10px}.fam>.chip{max-width:420px;margin-bottom:22px}
 .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:12px}
@@ -73,7 +73,7 @@ details summary{cursor:pointer;min-height:44px;font-weight:700}details li{overfl
 #svg{display:block;flex:none;margin:auto}#svg .rl text{fill:var(--soft);font-size:15px;paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}.bx{fill:var(--card);stroke:var(--line)}#svg text{font-family:Atkinson,Verdana,sans-serif;fill:var(--ink)}#svg .n{font:600 16px var(--serif)}#svg .y{fill:var(--soft);font-size:13px}
 .nd{fill:var(--card);stroke:var(--line)}.nd.d{fill:var(--quiet)}.nd.mom{fill:var(--momt);stroke:var(--mom)}.nd.dad{fill:var(--dadt);stroke:var(--dad)}
 #svg .hot{fill:var(--weld);opacity:.5}.p,.tg{cursor:pointer}.tg circle{fill:var(--ink)}#svg .tg text{fill:var(--bg);font-size:13px;font-weight:700}
-.e{fill:none;stroke:var(--line);stroke-width:1.5}.e.d{stroke-width:3}.e.mom{stroke:var(--mom)}.e.dad{stroke:var(--dad)}
+.e{fill:none;stroke:var(--line);stroke-width:1.5}.e.d{stroke-width:3}.e.pb{stroke-dasharray:7 6}.e.mom{stroke:var(--mom)}.e.dad{stroke:var(--dad)}
 
 /* map */
 .mctl{display:flex;gap:10px;padding:12px 20px}#m-line{flex:2 1 280px}#m-who,#m-go{flex:1 1 150px}
